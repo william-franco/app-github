@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:app_github/src/common/enums/repositories_enums.dart';
 import 'package:app_github/src/common/patterns/result_pattern.dart';
 import 'package:app_github/src/common/patterns/state_pattern.dart';
@@ -9,7 +9,21 @@ import 'package:app_github/src/features/repositories/domain/domain.dart';
 import 'package:app_github/src/features/repositories/presentation/view_models/view_models.dart';
 
 import '../../repositories_fixtures.dart';
-import '../../repositories_mocks.mocks.dart';
+
+import 'package:app_github/src/common/services/connection_service.dart';
+import 'package:app_github/src/common/services/http_service.dart';
+import 'package:app_github/src/features/repositories/data/data_sources/repositories_data_source.dart';
+import 'package:app_github/src/features/repositories/domain/repositories/repositories_repository.dart';
+import 'package:app_github/src/features/repositories/domain/use_cases/get_repository_detail_use_case.dart';
+import 'package:app_github/src/features/repositories/domain/use_cases/search_repositories_use_case.dart';
+
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockRepositoriesDataSource extends Mock implements RepositoriesDataSource {}
+class MockRepositoriesRepository extends Mock implements RepositoriesRepository {}
+class MockSearchRepositoriesUseCase extends Mock implements SearchRepositoriesUseCase {}
+class MockGetRepositoryDetailUseCase extends Mock implements GetRepositoryDetailUseCase {}
+
 
 void main() {
   setUpAll(registerDummies);
@@ -25,7 +39,7 @@ void main() {
       searchRepositoriesUseCase: mockUseCase,
       debounceDuration: const Duration(milliseconds: 10),
     );
-    when(mockUseCase(any)).thenAnswer((invocation) async {
+    when(() => mockUseCase(any())).thenAnswer((invocation) async {
       final params = invocation.positionalArguments.first as SearchParamsEntity;
       requested.add(params);
       return SuccessResult(value: pageEntity(page: params.page));
@@ -57,7 +71,7 @@ void main() {
   });
 
   test('fetchRepositories emits error', () async {
-    when(mockUseCase(any)).thenAnswer(
+    when(() => mockUseCase(any())).thenAnswer(
       (_) async => const ErrorResult(error: RepositoryException('boom')),
     );
 
@@ -82,7 +96,7 @@ void main() {
     });
 
     test('does nothing when there is no more data', () async {
-      when(mockUseCase(any)).thenAnswer(
+      when(() => mockUseCase(any())).thenAnswer(
         (_) async => SuccessResult(value: pageEntity(hasMore: false)),
       );
       await viewModel.fetchRepositories();
@@ -90,18 +104,18 @@ void main() {
 
       await viewModel.loadMore();
 
-      verifyNever(mockUseCase(any));
+      verifyNever(() => mockUseCase(any()));
     });
 
     test('does nothing before first load', () async {
       await viewModel.loadMore();
 
-      verifyNever(mockUseCase(any));
+      verifyNever(() => mockUseCase(any()));
     });
 
     test('keeps items and exposes error on failure', () async {
       await viewModel.fetchRepositories();
-      when(mockUseCase(any)).thenAnswer(
+      when(() => mockUseCase(any())).thenAnswer(
         (_) async => const ErrorResult(error: RepositoryException('fail')),
       );
 
@@ -117,23 +131,23 @@ void main() {
       await viewModel.fetchRepositories();
       clearInteractions(mockUseCase);
       final completer = Completer<PageResult>();
-      when(mockUseCase(any)).thenAnswer((_) => completer.future);
+      when(() => mockUseCase(any())).thenAnswer((_) => completer.future);
 
       final first = viewModel.loadMore();
       await viewModel.loadMore();
       completer.complete(SuccessResult(value: pageEntity(page: 2)));
       await first;
 
-      verify(mockUseCase(any)).called(1);
+      verify(() => mockUseCase(any())).called(1);
     });
 
     test('discards stale page after new search', () async {
       await viewModel.fetchRepositories();
       final completer = Completer<PageResult>();
-      when(mockUseCase(any)).thenAnswer((_) => completer.future);
+      when(() => mockUseCase(any())).thenAnswer((_) => completer.future);
       final pending = viewModel.loadMore();
 
-      when(mockUseCase(any))
+      when(() => mockUseCase(any()))
           .thenAnswer((_) async => SuccessResult(value: pageEntity(count: 1)));
       await viewModel.submitQuery('dart');
       completer.complete(SuccessResult(value: pageEntity(page: 2)));
@@ -161,7 +175,7 @@ void main() {
 
     await viewModel.submitQuery(' bloc ');
 
-    verifyNever(mockUseCase(any));
+    verifyNever(() => mockUseCase(any()));
   });
 
   test('onQueryChanged debounces', () async {
@@ -170,7 +184,7 @@ void main() {
     viewModel.onQueryChanged('flutter');
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
-    final captured = verify(mockUseCase(captureAny)).captured;
+    final captured = verify(() => mockUseCase(captureAny())).captured;
     expect(captured, hasLength(1));
     expect((captured.single as SearchParamsEntity).query, 'flutter');
   });
@@ -185,7 +199,7 @@ void main() {
   test('changeSort ignores same values', () async {
     await viewModel.changeSort(SortType.bestMatch, OrderType.desc);
 
-    verifyNever(mockUseCase(any));
+    verifyNever(() => mockUseCase(any()));
   });
 
   test('changeLanguage sets and clears filter', () async {

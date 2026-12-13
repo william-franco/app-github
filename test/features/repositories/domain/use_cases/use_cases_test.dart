@@ -1,11 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:app_github/src/common/enums/repositories_enums.dart';
 import 'package:app_github/src/common/patterns/result_pattern.dart';
 import 'package:app_github/src/features/repositories/domain/domain.dart';
 
 import '../../repositories_fixtures.dart';
-import '../../repositories_mocks.mocks.dart';
+
+import 'package:app_github/src/common/services/connection_service.dart';
+import 'package:app_github/src/common/services/http_service.dart';
+import 'package:app_github/src/features/repositories/data/data_sources/repositories_data_source.dart';
+import 'package:app_github/src/features/repositories/domain/repositories/repositories_repository.dart';
+import 'package:app_github/src/features/repositories/domain/use_cases/get_repository_detail_use_case.dart';
+import 'package:app_github/src/features/repositories/domain/use_cases/search_repositories_use_case.dart';
+
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockRepositoriesDataSource extends Mock implements RepositoriesDataSource {}
+class MockRepositoriesRepository extends Mock implements RepositoriesRepository {}
+class MockSearchRepositoriesUseCase extends Mock implements SearchRepositoriesUseCase {}
+class MockGetRepositoryDetailUseCase extends Mock implements GetRepositoryDetailUseCase {}
+
 
 void main() {
   setUpAll(registerDummies);
@@ -24,12 +38,12 @@ void main() {
         repositoriesRepository: mockRepository,
       );
       when(
-        mockRepository.searchRepositories(
-          query: anyNamed('query'),
-          sort: anyNamed('sort'),
-          order: anyNamed('order'),
-          page: anyNamed('page'),
-          perPage: anyNamed('perPage'),
+        () => mockRepository.searchRepositories(
+          query: any(named: 'query'),
+          sort: any(named: 'sort'),
+          order: any(named: 'order'),
+          page: any(named: 'page'),
+          perPage: any(named: 'perPage'),
         ),
       ).thenAnswer((_) async => SuccessResult(value: pageEntity()));
     });
@@ -73,7 +87,7 @@ void main() {
 
       expect(result, isA<SuccessResult>());
       verify(
-        mockRepository.searchRepositories(
+        () => mockRepository.searchRepositories(
           query: 'flutter',
           sort: SortType.forks,
           order: OrderType.asc,
@@ -101,7 +115,7 @@ void main() {
     });
 
     test('delegates valid full name', () async {
-      when(mockRepository.getRepository(fullName: 'flutter/flutter'))
+      when(() => mockRepository.getRepository(fullName: 'flutter/flutter'))
           .thenAnswer((_) async => SuccessResult(value: repositoryEntity()));
 
       final result = await useCase(' flutter/flutter ');

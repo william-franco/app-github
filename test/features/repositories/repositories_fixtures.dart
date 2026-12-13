@@ -1,14 +1,18 @@
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:app_github/src/common/enums/repositories_enums.dart';
 import 'package:app_github/src/common/patterns/result_pattern.dart';
 import 'package:app_github/src/features/repositories/data/data.dart';
 import 'package:app_github/src/features/repositories/domain/domain.dart';
 
 void registerDummies() {
   const error = RepositoryException('dummy');
-  provideDummy<SearchResult>(const ErrorResult(error: error));
-  provideDummy<RepositoryModelResult>(const ErrorResult(error: error));
-  provideDummy<PageResult>(const ErrorResult(error: error));
-  provideDummy<RepositoryResult>(const ErrorResult(error: error));
+  registerFallbackValue(const ErrorResult<SearchResult, RepositoryException>(error: error));
+  registerFallbackValue(const ErrorResult<RepositoryModel, RepositoryException>(error: error));
+  registerFallbackValue(const ErrorResult<PageEntity, RepositoryException>(error: error));
+  registerFallbackValue(const ErrorResult<RepositoryEntity, RepositoryException>(error: error));
+  registerFallbackValue(const SearchParamsEntity());
+  registerFallbackValue(SortType.stars);
+  registerFallbackValue(OrderType.desc);
 }
 
 Map<String, dynamic> repositoryJson({int id = 1, String name = 'flutter'}) => {

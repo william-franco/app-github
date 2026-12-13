@@ -1,13 +1,27 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:app_github/src/common/patterns/result_pattern.dart';
 import 'package:app_github/src/features/repositories/data/data.dart';
 import 'package:app_github/src/features/repositories/domain/domain.dart';
 
 import '../../repositories_fixtures.dart';
-import '../../repositories_mocks.mocks.dart';
+
+import 'package:app_github/src/common/services/connection_service.dart';
+import 'package:app_github/src/common/services/http_service.dart';
+import 'package:app_github/src/features/repositories/data/data_sources/repositories_data_source.dart';
+import 'package:app_github/src/features/repositories/domain/repositories/repositories_repository.dart';
+import 'package:app_github/src/features/repositories/domain/use_cases/get_repository_detail_use_case.dart';
+import 'package:app_github/src/features/repositories/domain/use_cases/search_repositories_use_case.dart';
+
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockRepositoriesDataSource extends Mock implements RepositoriesDataSource {}
+class MockRepositoriesRepository extends Mock implements RepositoriesRepository {}
+class MockSearchRepositoriesUseCase extends Mock implements SearchRepositoriesUseCase {}
+class MockGetRepositoryDetailUseCase extends Mock implements GetRepositoryDetailUseCase {}
+
 
 void main() {
   setUpAll(registerDummies);
@@ -23,15 +37,15 @@ void main() {
       connectionService: mockConnectionService,
       httpService: mockHttpService,
     );
-    when(mockConnectionService.checkConnection()).thenAnswer((_) async {});
-    when(mockConnectionService.isConnected).thenReturn(true);
+    when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {});
+    when(() => mockConnectionService.isConnected).thenReturn(true);
   });
 
   void stubGet(int? statusCode, dynamic data) {
     when(
-      mockHttpService.getData(
-        path: anyNamed('path'),
-        queryParameters: anyNamed('queryParameters'),
+      () => mockHttpService.getData(
+        path: any(named: 'path'),
+        queryParameters: any(named: 'queryParameters'),
       ),
     ).thenAnswer(
       (_) async => (statusCode: statusCode, data: data, error: null),
@@ -61,7 +75,7 @@ void main() {
       expect(result, isA<SuccessResult>());
       expect((result as SuccessResult).value.items, hasLength(2));
       verify(
-        mockHttpService.getData(
+        () => mockHttpService.getData(
           path: '/search/repositories',
           queryParameters: {
             'q': 'flutter',
@@ -81,9 +95,9 @@ void main() {
 
       final captured =
           verify(
-                mockHttpService.getData(
-                  path: anyNamed('path'),
-                  queryParameters: captureAnyNamed('queryParameters'),
+                () => mockHttpService.getData(
+                  path: any(named: 'path'),
+                  queryParameters: captureAny(named: 'queryParameters'),
                 ),
               ).captured.single
               as Map<String, dynamic>;
@@ -99,15 +113,15 @@ void main() {
     });
 
     test('returns error without connection', () async {
-      when(mockConnectionService.isConnected).thenReturn(false);
+      when(() => mockConnectionService.isConnected).thenReturn(false);
 
       final result = await search();
 
       expect(errorMessage(result), 'No internet connection.');
       verifyNever(
-        mockHttpService.getData(
-          path: anyNamed('path'),
-          queryParameters: anyNamed('queryParameters'),
+        () => mockHttpService.getData(
+          path: any(named: 'path'),
+          queryParameters: any(named: 'queryParameters'),
         ),
       );
     });
@@ -131,7 +145,7 @@ void main() {
     });
 
     test('handles unexpected exceptions', () async {
-      when(mockConnectionService.checkConnection()).thenThrow(Exception('x'));
+      when(() => mockConnectionService.checkConnection()).thenThrow(Exception('x'));
 
       expect(errorMessage(await search()), contains('Unexpected error'));
     });
@@ -146,7 +160,7 @@ void main() {
       );
 
       expect((result as SuccessResult).value.fullName, 'flutter/flutter');
-      verify(mockHttpService.getData(path: '/repos/flutter/flutter')).called(1);
+      verify(() => mockHttpService.getData(path: '/repos/flutter/flutter')).called(1);
     });
 
     test('maps not found', () async {
