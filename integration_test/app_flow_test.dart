@@ -12,10 +12,14 @@ void main() {
     app.main();
     await tester.pumpAndSettle(const Duration(seconds: 20));
 
-    final hasRepositoriesTitle =
-        find.text('Repositories').evaluate().isNotEmpty;
-    final hasProgress =
-        find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+    final hasRepositoriesTitle = find
+        .text('Repositories')
+        .evaluate()
+        .isNotEmpty;
+    final hasProgress = find
+        .byType(CircularProgressIndicator)
+        .evaluate()
+        .isNotEmpty;
     final hasBodyText = find
         .byElementPredicate(
           (element) =>

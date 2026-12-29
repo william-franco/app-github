@@ -12,12 +12,20 @@ import 'package:app_github/src/common/services/connection_service.dart';
 import 'package:app_github/src/common/services/http_service.dart';
 
 class MockConnectionService extends Mock implements ConnectionService {}
-class MockHttpService extends Mock implements HttpService {}
-class MockRepositoriesDataSource extends Mock implements RepositoriesDataSource {}
-class MockRepositoriesRepository extends Mock implements RepositoriesRepository {}
-class MockSearchRepositoriesUseCase extends Mock implements SearchRepositoriesUseCase {}
-class MockGetRepositoryDetailUseCase extends Mock implements GetRepositoryDetailUseCase {}
 
+class MockHttpService extends Mock implements HttpService {}
+
+class MockRepositoriesDataSource extends Mock
+    implements RepositoriesDataSource {}
+
+class MockRepositoriesRepository extends Mock
+    implements RepositoriesRepository {}
+
+class MockSearchRepositoriesUseCase extends Mock
+    implements SearchRepositoriesUseCase {}
+
+class MockGetRepositoryDetailUseCase extends Mock
+    implements GetRepositoryDetailUseCase {}
 
 void main() {
   setUpAll(registerDummies);
@@ -33,7 +41,8 @@ void main() {
       connectionService: mockConnectionService,
       httpService: mockHttpService,
     );
-    when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {});
+    when(() => mockConnectionService.checkConnection())
+        .thenAnswer((_) async {});
     when(() => mockConnectionService.isConnected).thenReturn(true);
   });
 
@@ -141,7 +150,8 @@ void main() {
     });
 
     test('handles unexpected exceptions', () async {
-      when(() => mockConnectionService.checkConnection()).thenThrow(Exception('x'));
+      when(() => mockConnectionService.checkConnection())
+          .thenThrow(Exception('x'));
 
       expect(errorMessage(await search()), contains('Unexpected error'));
     });
@@ -156,7 +166,8 @@ void main() {
       );
 
       expect((result as SuccessResult).value.fullName, 'flutter/flutter');
-      verify(() => mockHttpService.getData(path: '/repos/flutter/flutter')).called(1);
+      verify(() => mockHttpService.getData(path: '/repos/flutter/flutter'))
+          .called(1);
     });
 
     test('maps not found', () async {

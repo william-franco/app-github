@@ -12,12 +12,20 @@ import 'package:app_github/src/common/services/http_service.dart';
 import 'package:app_github/src/features/repositories/data/data_sources/repositories_data_source.dart';
 
 class MockConnectionService extends Mock implements ConnectionService {}
-class MockHttpService extends Mock implements HttpService {}
-class MockRepositoriesDataSource extends Mock implements RepositoriesDataSource {}
-class MockRepositoriesRepository extends Mock implements RepositoriesRepository {}
-class MockSearchRepositoriesUseCase extends Mock implements SearchRepositoriesUseCase {}
-class MockGetRepositoryDetailUseCase extends Mock implements GetRepositoryDetailUseCase {}
 
+class MockHttpService extends Mock implements HttpService {}
+
+class MockRepositoriesDataSource extends Mock
+    implements RepositoriesDataSource {}
+
+class MockRepositoriesRepository extends Mock
+    implements RepositoriesRepository {}
+
+class MockSearchRepositoriesUseCase extends Mock
+    implements SearchRepositoriesUseCase {}
+
+class MockGetRepositoryDetailUseCase extends Mock
+    implements GetRepositoryDetailUseCase {}
 
 void main() {
   setUpAll(registerDummies);

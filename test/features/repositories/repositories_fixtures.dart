@@ -6,10 +6,18 @@ import 'package:app_github/src/features/repositories/domain/domain.dart';
 
 void registerDummies() {
   const error = RepositoryException('dummy');
-  registerFallbackValue(const ErrorResult<SearchResult, RepositoryException>(error: error));
-  registerFallbackValue(const ErrorResult<RepositoryModel, RepositoryException>(error: error));
-  registerFallbackValue(const ErrorResult<PageEntity, RepositoryException>(error: error));
-  registerFallbackValue(const ErrorResult<RepositoryEntity, RepositoryException>(error: error));
+  registerFallbackValue(
+    const ErrorResult<SearchResult, RepositoryException>(error: error),
+  );
+  registerFallbackValue(
+    const ErrorResult<RepositoryModel, RepositoryException>(error: error),
+  );
+  registerFallbackValue(
+    const ErrorResult<PageEntity, RepositoryException>(error: error),
+  );
+  registerFallbackValue(
+    const ErrorResult<RepositoryEntity, RepositoryException>(error: error),
+  );
   registerFallbackValue(const SearchParamsEntity());
   registerFallbackValue(SortType.stars);
   registerFallbackValue(OrderType.desc);
